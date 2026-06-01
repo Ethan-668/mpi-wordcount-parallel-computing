@@ -1,0 +1,20 @@
+# build
+bin/
+*.o
+*.out
+
+# large data
+data/optional_real/raw/
+data/optional_real/processed/
+data/optional_real/sized/
+data/sized/*.txt
+
+# generated full outputs
+results/full/
+results/top/
+logs/
+
+# temporary
+*.log
+.DS_Store
+__pycache__/

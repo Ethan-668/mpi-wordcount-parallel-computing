@@ -1,0 +1,32 @@
+WordCount Experiment - Figure Summary
+==================================================
+
+1. Maximum speedup: 5.12x
+   Dataset: large (200 MB)
+   Processes: 16
+
+2. Why small dataset saturates early:
+   - Serial compute time is only ~0.06s
+   - Merge time (0.018s at np=16) exceeds compute time (0.004s)
+   - Communication overhead dominates at small data scales
+   - gather_bytes grows from 512KB (np=1) to 1.5MB (np=16)
+
+3. Why large dataset achieves best speedup:
+   - Serial compute time is ~2.6s, providing large parallelizable portion
+   - Compute time scales well: 2.91s -> 0.21s (np=1 to np=16)
+   - Communication cost (0.28s at np=16) is still small relative to compute
+   - Better computation-to-communication ratio
+
+4. Why efficiency drops at 16 processes:
+   - Oversubscription: 16 processes on 8 physical cores
+   - gather_bytes grows linearly (each process sends full local vocab)
+   - merge_time grows: rank 0 must merge 16 separate frequency tables
+   - Serialization overhead from duplicate words across processes
+
+5. gather_bytes and merge_time growth:
+   small: gather_bytes 0.5MB -> 1.5MB, merge_time 0.0052s -> 0.0184s
+   medium: gather_bytes 1.7MB -> 6.0MB, merge_time 0.0153s -> 0.0750s
+   large: gather_bytes 3.8MB -> 13.1MB, merge_time 0.0602s -> 0.2679s
+
+   This demonstrates that Gatherv + sequential merge is the bottleneck.
+   Tree-based reduction would reduce merge time from O(P*V) to O(log(P)*V).
